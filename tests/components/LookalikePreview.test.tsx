@@ -13,7 +13,7 @@ describe("LookalikePreview", () => {
   it("should show what the text appears to be", () => {
     render(<LookalikePreview chars={[{ char: CYRILLIC_A }, { char: "b" }]} lookalikeText="ab" />);
 
-    expect(screen.getByRole("heading", { name: "O que aparenta ser" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What it looks like" })).toBeInTheDocument();
     expect(screen.getByText("ab")).toBeInTheDocument();
   });
 });

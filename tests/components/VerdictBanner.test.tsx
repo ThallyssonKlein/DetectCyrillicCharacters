@@ -3,9 +3,9 @@ import { VerdictBanner } from "#components/VerdictBanner.tsx";
 
 describe("VerdictBanner", () => {
   it.each([
-    ["danger", "🚨 Suspeito: não confie neste endereço ou texto"],
-    ["warning", "⚠️ Atenção: contém caracteres de outro alfabeto"],
-    ["clean", "✅ Nenhum caractere suspeito encontrado"],
+    ["danger", "🚨 Suspicious: do not trust this address or text"],
+    ["warning", "⚠️ Caution: contains characters from another alphabet"],
+    ["clean", "✅ No suspicious characters found"],
   ] as const)("should show the message for the %s verdict", (verdict, message) => {
     render(<VerdictBanner verdict={verdict} reasons={[]} />);
 

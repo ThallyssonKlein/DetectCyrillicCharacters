@@ -1,13 +1,13 @@
 import { revealInvisibles, type DomainConversion } from "#lib/detect.ts";
 
-const ERROR_ADDRESS_CONVERSION = "não foi possível converter este endereço";
+const ERROR_ADDRESS_CONVERSION = "this address could not be converted";
 
 export function RealAddresses({ domains }: { domains: DomainConversion[] }) {
   if (domains.length === 0) return null;
 
   return (
     <>
-      <h2>Endereço real (Punycode)</h2>
+      <h2>Real address (Punycode)</h2>
       <ul>
         {domains.map((domain) => (
           <li key={domain.original}>

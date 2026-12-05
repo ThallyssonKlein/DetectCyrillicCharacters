@@ -24,7 +24,7 @@ describe("HighlightedText", () => {
   it("should highlight only the suspicious character, with its code and type", () => {
     render(<HighlightedText chars={[makeSuspect(), { char: "b" }]} />);
 
-    const highlight = screen.getByTitle("U+0430 · Cirílico");
+    const highlight = screen.getByTitle("U+0430 · Cyrillic");
     expect(highlight).toHaveTextContent(CYRILLIC_A);
     expect(highlight).toHaveClass("danger");
     expect(highlight.parentElement).toHaveTextContent(`${CYRILLIC_A}b`);

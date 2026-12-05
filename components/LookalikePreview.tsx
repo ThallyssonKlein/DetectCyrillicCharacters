@@ -7,7 +7,7 @@ export function LookalikePreview({ chars, lookalikeText }: LookalikePreviewProps
 
   return (
     <>
-      <h2>O que aparenta ser</h2>
+      <h2>What it looks like</h2>
       <div className="box" dir="ltr">{lookalikeText}</div>
     </>
   );

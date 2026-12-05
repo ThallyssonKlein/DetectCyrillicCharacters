@@ -7,11 +7,11 @@ export function PunycodeNotes({ decodedLabels, invalidLabels }: PunycodeNotesPro
     <>
       {decodedLabels.map((label, position) => (
         <p key={position}>
-          <code>{label.from}</code> é exibido como <code>{revealInvisibles(label.to)}</code>
+          <code>{label.from}</code> is displayed as <code>{revealInvisibles(label.to)}</code>
         </p>
       ))}
       {invalidLabels.length > 0 && (
-        <p>Punycode inválido: <code>{invalidLabels.join(", ")}</code></p>
+        <p>Invalid Punycode: <code>{invalidLabels.join(", ")}</code></p>
       )}
     </>
   );

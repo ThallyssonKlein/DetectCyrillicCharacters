@@ -24,6 +24,6 @@ describe("RealAddresses", () => {
   it("should say so when an address cannot be converted", () => {
     render(<RealAddresses domains={[makeConversion({ ascii: undefined })]} />);
 
-    expect(screen.getByText("não foi possível converter este endereço")).toBeInTheDocument();
+    expect(screen.getByText("this address could not be converted")).toBeInTheDocument();
   });
 });

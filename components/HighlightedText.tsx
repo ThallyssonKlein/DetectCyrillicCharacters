@@ -6,7 +6,7 @@ export function HighlightedText({ chars }: { chars: AnalyzedCharacter[] }) {
 
   return (
     <>
-      <h2>Onde estão</h2>
+      <h2>Where they are</h2>
       <div className="box" dir="ltr">
         {chars.map(({ char, finding, level }, position) =>
           finding ? (

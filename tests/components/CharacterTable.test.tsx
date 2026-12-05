@@ -19,7 +19,7 @@ describe("CharacterTable", () => {
   it("should describe each character in its own row", () => {
     render(<CharacterTable rows={[makeRow({ count: 3 })]} />);
 
-    expect(screen.getByRole("row", { name: `${CYRILLIC_A} U+0430 Cirílico a 3` })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: `${CYRILLIC_A} U+0430 Cyrillic a 3` })).toBeInTheDocument();
   });
 
   it("should mark an invisible character and show a placeholder when it imitates nothing", () => {
@@ -32,6 +32,6 @@ describe("CharacterTable", () => {
 
     render(<CharacterTable rows={[row]} />);
 
-    expect(screen.getByRole("row", { name: "⟨U+200B⟩ U+200B Invisível / controle — 1" })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: "⟨U+200B⟩ U+200B Invisible / control — 1" })).toBeInTheDocument();
   });
 });

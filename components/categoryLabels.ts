@@ -1,13 +1,13 @@
 import type { Category } from "#lib/detect.ts";
 
 export const CATEGORY_LABELS: Record<Category, string> = {
-  cyrillic: "Cirílico",
-  greek: "Grego",
-  armenian: "Armênio",
+  cyrillic: "Cyrillic",
+  greek: "Greek",
+  armenian: "Armenian",
   cherokee: "Cherokee",
-  otherScript: "Outro alfabeto",
-  unusualLatin: "Latino incomum",
-  fullwidthOrStyled: "Largura total / estilizado",
-  fakeSlash: "Barra falsa",
-  invisibleOrControl: "Invisível / controle",
+  otherScript: "Other alphabet",
+  unusualLatin: "Unusual Latin",
+  fullwidthOrStyled: "Fullwidth / styled",
+  fakeSlash: "Fake slash",
+  invisibleOrControl: "Invisible / control",
 };

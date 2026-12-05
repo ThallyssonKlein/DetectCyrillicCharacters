@@ -10,7 +10,7 @@ describe("ExampleButtons", () => {
     const user = userEvent.setup();
     render(<ExampleButtons onSelect={onSelect} />);
 
-    await user.click(screen.getByRole("button", { name: "Um “a” falso" }));
+    await user.click(screen.getByRole("button", { name: "A fake “a”" }));
 
     expect(onSelect).toHaveBeenCalledWith(`https://${CYRILLIC_A}pple.com`);
   });

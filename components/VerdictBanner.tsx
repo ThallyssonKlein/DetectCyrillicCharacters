@@ -1,9 +1,9 @@
 import type { Analysis } from "#lib/detect.ts";
 
 const VERDICT_MESSAGES = {
-  danger: "🚨 Suspeito: não confie neste endereço ou texto",
-  warning: "⚠️ Atenção: contém caracteres de outro alfabeto",
-  clean: "✅ Nenhum caractere suspeito encontrado",
+  danger: "🚨 Suspicious: do not trust this address or text",
+  warning: "⚠️ Caution: contains characters from another alphabet",
+  clean: "✅ No suspicious characters found",
 };
 
 type VerdictBannerProps = Pick<Analysis, "verdict" | "reasons">;

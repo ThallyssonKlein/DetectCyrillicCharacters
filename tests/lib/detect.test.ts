@@ -30,7 +30,7 @@ it("decodes and analyzes Punycode", () => {
 });
 
 it("does not flag Latin text, accents or composed emojis", () => {
-  for (const text of ["google.com", "ação.com.br", "José não é suspeito, nº 2!", "ação", "👨‍👩‍👧"]) {
+  for (const text of ["google.com", "façade.co.uk", "São Tomé's café isn't suspicious, nº 2!", "São façade", "👨‍👩‍👧"]) {
     assert.equal(verdictOf(text), "clean", text);
   }
 });
@@ -63,7 +63,7 @@ it("keeps positions correct after an emoji", () => {
 });
 
 it("returns the ASCII form of a domain", () => {
-  assert.deepEqual(toAsciiDomains("veja https://аpple.com/x agora"), [
+  assert.deepEqual(toAsciiDomains("see https://аpple.com/x now"), [
     { original: "https://аpple.com/x", ascii: "xn--pple-43d.com" },
   ]);
   assert.equal(toAsciiDomains("user@аpple.com")[0].ascii, "xn--pple-43d.com");
@@ -76,7 +76,7 @@ it("keeps an address that cannot be converted, without an ASCII form", () => {
 });
 
 it("ignores unconvertible words that are not addresses", () => {
-  assert.deepEqual(toAsciiDomains("n\u00e3o:\u00e9. certo"), []);
+  assert.deepEqual(toAsciiDomains("caf\u00e9:\u00e9. done"), []);
 });
 
 it("counts each suspicious character once, in order of first appearance", () => {

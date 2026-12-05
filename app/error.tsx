@@ -1,8 +1,8 @@
 "use client";
 
-const ERROR_TITLE = "Algo deu errado";
-const ERROR_DESCRIPTION = "Não foi possível exibir a análise. Não confie no texto antes de conferi-lo de novo.";
-const RETRY_LABEL = "Tentar de novo";
+const ERROR_TITLE = "Something went wrong";
+const ERROR_DESCRIPTION = "The analysis could not be displayed. Do not trust the text until you have checked it again.";
+const RETRY_LABEL = "Try again";
 
 export default function ErrorPage({ retry }: { retry: () => void }) {
   return (

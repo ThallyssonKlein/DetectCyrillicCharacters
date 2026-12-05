@@ -15,16 +15,16 @@ export default function Home() {
 
   return (
     <main>
-      <h1>Detector de caracteres cirílicos</h1>
+      <h1>Cyrillic Character Detector</h1>
       <p className="muted">
-        Cole um domínio, link, e-mail ou texto. A análise roda no seu navegador: nada é enviado.
+        Paste a domain, link, email or text. The analysis runs in your browser: nothing is sent.
       </p>
 
       <textarea
         value={input}
         onChange={handleInputChange}
-        placeholder="Cole aqui…"
-        aria-label="Texto para analisar"
+        placeholder="Paste here…"
+        aria-label="Text to analyze"
         rows={TEXTAREA_ROWS}
         spellCheck={false}
         autoFocus
@@ -35,9 +35,8 @@ export default function Home() {
       {input.trim() && <AnalysisReport {...analysis} />}
 
       <footer className="muted">
-        Um resultado limpo não garante que o site é seguro. Esta ferramenta não detecta trocas entre
-        caracteres comuns (como “rn” no lugar de “m” ou “1” no lugar de “l”) nem domínios apenas
-        parecidos.
+        A clean result does not guarantee that a site is safe. This tool does not detect swaps between
+        common characters (such as “rn” for “m” or “1” for “l”) or domains that merely look similar.
       </footer>
     </main>
   );

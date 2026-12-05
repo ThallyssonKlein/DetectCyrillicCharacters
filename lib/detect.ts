@@ -66,12 +66,12 @@ const DOMAIN_PATTERN = /[\p{L}\p{N}]\.\p{L}{2,}/u;
 const WORD_PATTERN = /[\p{L}\p{M}\p{N}\p{Cf}]+/gu;
 
 const CHARACTER_REASONS: Partial<Record<Category, string>> = {
-  invisibleOrControl: "Há caracteres invisíveis ou que invertem a direção do texto.",
-  fullwidthOrStyled: "Há caracteres que imitam letras ou símbolos comuns.",
-  fakeSlash: "Há caracteres que imitam letras ou símbolos comuns.",
+  invisibleOrControl: "There are invisible characters or characters that reverse the text direction.",
+  fullwidthOrStyled: "There are characters that imitate common letters or symbols.",
+  fakeSlash: "There are characters that imitate common letters or symbols.",
 };
 
-const WARNING_REASON = "Há caracteres fora do padrão latino. Pode ser texto legítimo em outro idioma.";
+const WARNING_REASON = "There are non-Latin characters. It may be legitimate text in another language.";
 
 // Scripts that legitimately mix with Latin (e.g. "iPhone用").
 const CJK_PATTERN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
@@ -306,7 +306,7 @@ function findUnusualLatinInDomain(word: Word): Danger[] {
   const positions = positionsWhere(word, (character) => character.finding?.category === "unusualLatin");
   if (positions.length === 0) return [];
 
-  return [{ positions, reason: `"${revealInvisibles(word.text)}" usa uma letra latina incomum num endereço.` }];
+  return [{ positions, reason: `"${revealInvisibles(word.text)}" uses an unusual Latin letter in an address.` }];
 }
 
 function findOtherScriptInDomain(word: Word): Danger[] {
@@ -347,14 +347,14 @@ function positionsWhere(word: Word, isAffected: (character: AnalyzedCharacter) =
 function mixedScriptsDanger(word: Word): Danger {
   return {
     positions: positionsWhere(word, () => true),
-    reason: `"${revealInvisibles(word.text)}" mistura letras latinas com outro alfabeto.`,
+    reason: `"${revealInvisibles(word.text)}" mixes Latin letters with another alphabet.`,
   };
 }
 
 function wholeScriptDanger(word: Word): Danger {
   return {
     positions: positionsWhere(word, () => true),
-    reason: `"${revealInvisibles(word.text)}" é feito só de letras que imitam o alfabeto latino.`,
+    reason: `"${revealInvisibles(word.text)}" is made entirely of letters that imitate the Latin alphabet.`,
   };
 }
 

@@ -5,7 +5,7 @@ import { useAnalysis, type InputAnalysis } from "#hooks/useAnalysis.ts";
 
 jest.mock("#hooks/useAnalysis.ts");
 
-const CLEAN_MESSAGE = "✅ Nenhum caractere suspeito encontrado";
+const CLEAN_MESSAGE = "✅ No suspicious characters found";
 const CYRILLIC_A = String.fromCodePoint(0x0430);
 
 function makeInputAnalysis(overrides?: Partial<InputAnalysis>): InputAnalysis {
@@ -34,7 +34,7 @@ describe("Home", () => {
     const user = userEvent.setup();
     render(<Home />);
 
-    await user.type(screen.getByRole("textbox", { name: "Texto para analisar" }), "abc");
+    await user.type(screen.getByRole("textbox", { name: "Text to analyze" }), "abc");
 
     expect(useAnalysis).toHaveBeenLastCalledWith("abc");
     expect(screen.getByText(CLEAN_MESSAGE)).toBeInTheDocument();
@@ -45,7 +45,7 @@ describe("Home", () => {
     const user = userEvent.setup();
     render(<Home />);
 
-    await user.type(screen.getByRole("textbox", { name: "Texto para analisar" }), "   ");
+    await user.type(screen.getByRole("textbox", { name: "Text to analyze" }), "   ");
 
     expect(screen.queryByText(CLEAN_MESSAGE)).not.toBeInTheDocument();
   });
@@ -55,8 +55,8 @@ describe("Home", () => {
     const user = userEvent.setup();
     render(<Home />);
 
-    await user.click(screen.getByRole("button", { name: "Um “a” falso" }));
+    await user.click(screen.getByRole("button", { name: "A fake “a”" }));
 
-    expect(screen.getByRole("textbox", { name: "Texto para analisar" })).toHaveValue(`https://${CYRILLIC_A}pple.com`);
+    expect(screen.getByRole("textbox", { name: "Text to analyze" })).toHaveValue(`https://${CYRILLIC_A}pple.com`);
   });
 });

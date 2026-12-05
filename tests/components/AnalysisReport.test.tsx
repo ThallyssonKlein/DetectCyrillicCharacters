@@ -25,7 +25,7 @@ describe("AnalysisReport", () => {
   it("should show only the verdict for a clean text", () => {
     render(<AnalysisReport {...makeInputAnalysis()} />);
 
-    expect(screen.getByText("✅ Nenhum caractere suspeito encontrado")).toBeInTheDocument();
+    expect(screen.getByText("✅ No suspicious characters found")).toBeInTheDocument();
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
 
@@ -44,6 +44,6 @@ describe("AnalysisReport", () => {
     render(<AnalysisReport {...analysis} />);
 
     const headings = screen.getAllByRole("heading").map((heading) => heading.textContent);
-    expect(headings).toEqual(["Onde estão", "O que aparenta ser", "Endereço real (Punycode)", "Detalhes"]);
+    expect(headings).toEqual(["Where they are", "What it looks like", "Real address (Punycode)", "Details"]);
   });
 });

@@ -8,16 +8,16 @@ export function CharacterTable({ rows }: { rows: FindingCount[] }) {
 
   return (
     <>
-      <h2>Detalhes</h2>
+      <h2>Details</h2>
       <div className="scroll">
         <table>
           <thead>
             <tr>
-              <th>Caractere</th>
-              <th>Código</th>
-              <th>Tipo</th>
-              <th>Imita</th>
-              <th>Vezes</th>
+              <th>Character</th>
+              <th>Code point</th>
+              <th>Type</th>
+              <th>Imitates</th>
+              <th>Count</th>
             </tr>
           </thead>
           <tbody>

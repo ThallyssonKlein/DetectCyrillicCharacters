@@ -1,38 +1,38 @@
-# Detector de caracteres cirílicos
+# Cyrillic Character Detector
 
-App Next.js para identificar ataques de homógrafos: domínios que parecem normais mas usam
-letras de outro alfabeto (ex.: o "а" cirílico, U+0430, no lugar do "a" latino).
+Next.js app that spots homograph attacks: domains that look normal but use letters from
+another alphabet (e.g. the Cyrillic "а", U+0430, in place of the Latin "a").
 
-A análise roda inteiramente no navegador. Não há API nem envio do texto colado.
+The analysis runs entirely in the browser. There is no API and the pasted text is never sent.
 
-## O que detecta
+## What it detects
 
-- Cirílico, grego, armênio e cherokee, com destaque para a mistura com letras latinas
-- Palavras inteiras em outro alfabeto que imitam o latino
-- Caracteres invisíveis e de inversão de direção
-- Letras de largura total, estilizadas e barras falsas
-- Rótulos Punycode (`xn--`), decodificados e analisados
+- Cyrillic, Greek, Armenian and Cherokee, highlighting mixtures with Latin letters
+- Whole words in another alphabet that imitate Latin
+- Invisible and direction-reversing characters
+- Fullwidth and styled letters, and fake slashes
+- Punycode labels (`xn--`), decoded and analyzed
 
-## Limitações
+## Limitations
 
-- A lista de sósias (`lib/detect.ts`) cobre os casos comuns, não toda a tabela de
-  confusables do Unicode.
-- Não detecta trocas dentro do próprio ASCII (`rn`/`m`, `1`/`l`, `0`/`O`).
-- Letras de outros alfabetos são marcadas, mas sem indicar qual caractere latino imitam.
+- The lookalike list (`lib/detect.ts`) covers the common cases, not the whole Unicode
+  confusables table.
+- It does not detect swaps within ASCII itself (`rn`/`m`, `1`/`l`, `0`/`O`).
+- Letters from other alphabets are flagged, but without saying which Latin character they imitate.
 
-## Rodando
+## Running
 
-Requer Node 22.18 ou mais novo.
+Requires Node 22.18 or newer.
 
 ```bash
 npm install
 npm run dev    # http://localhost:3000
 npm run lint
-npm test       # testes com cobertura (mínimo de 80% por arquivo)
+npm test       # tests with coverage (80% minimum per file)
 npm run build
 ```
 
-## Deploy na Vercel
+## Deploying to Vercel
 
-Suba o repositório para o GitHub e importe em https://vercel.com/new, ou rode `npx vercel`
-na pasta do projeto. Não precisa de variáveis de ambiente nem de configuração extra.
+Push the repository to GitHub and import it at https://vercel.com/new, or run `npx vercel`
+in the project folder. No environment variables or extra configuration are needed.
