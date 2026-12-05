@@ -17,6 +17,12 @@
     "resolveJsonModule": true,
     "incremental": true,
     "jsx": "react-jsx",
+    "paths": {
+      "#app/*": ["./app/*"],
+      "#components/*": ["./components/*"],
+      "#hooks/*": ["./hooks/*"],
+      "#lib/*": ["./lib/*"]
+    },
     "plugins": [
       {
         "name": "next"

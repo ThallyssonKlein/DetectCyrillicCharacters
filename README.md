@@ -27,7 +27,8 @@ Requer Node 22.18 ou mais novo.
 ```bash
 npm install
 npm run dev    # http://localhost:3000
-npm test
+npm run lint
+npm test       # testes com cobertura (mínimo de 80% por arquivo)
 npm run build
 ```
 
