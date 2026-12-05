@@ -2,8 +2,10 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Home from "#app/page.tsx";
 import { useAnalysis, type InputAnalysis } from "#hooks/useAnalysis.ts";
+import { trackEvent } from "#lib/analytics.ts";
 
 jest.mock("#hooks/useAnalysis.ts");
+jest.mock("#lib/analytics.ts");
 
 const CLEAN_MESSAGE = "✅ No suspicious characters found";
 const CYRILLIC_A = String.fromCodePoint(0x0430);
@@ -58,5 +60,26 @@ describe("Home", () => {
     await user.click(screen.getByRole("button", { name: "A fake “a”" }));
 
     expect(screen.getByRole("textbox", { name: "Text to analyze" })).toHaveValue(`https://${CYRILLIC_A}pple.com`);
+  });
+
+  it("should track a paste without any of the pasted text", async () => {
+    jest.mocked(useAnalysis).mockReturnValue(makeInputAnalysis());
+    const user = userEvent.setup();
+    render(<Home />);
+
+    await user.click(screen.getByRole("textbox", { name: "Text to analyze" }));
+    await user.paste("secret.com");
+
+    expect(jest.mocked(trackEvent).mock.calls).toEqual([[{ name: "text_pasted" }]]);
+  });
+
+  it("should track which example was chosen", async () => {
+    jest.mocked(useAnalysis).mockReturnValue(makeInputAnalysis());
+    const user = userEvent.setup();
+    render(<Home />);
+
+    await user.click(screen.getByRole("button", { name: "Normal" }));
+
+    expect(trackEvent).toHaveBeenCalledWith({ name: "example_selected", params: { example: "Normal" } });
   });
 });

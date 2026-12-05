@@ -7,8 +7,10 @@ const EXAMPLES = [
   { label: "Normal", value: "https://google.com" },
 ];
 
+export type Example = (typeof EXAMPLES)[number];
+
 interface ExampleButtonsProps {
-  onSelect: (value: string) => void;
+  onSelect: (example: Example) => void;
 }
 
 export function ExampleButtons({ onSelect }: ExampleButtonsProps) {
@@ -16,7 +18,7 @@ export function ExampleButtons({ onSelect }: ExampleButtonsProps) {
     <div className="examples">
       <span className="muted">Examples:</span>
       {EXAMPLES.map((example) => (
-        <button key={example.label} type="button" onClick={() => onSelect(example.value)}>
+        <button key={example.label} type="button" onClick={() => onSelect(example)}>
           {example.label}
         </button>
       ))}
