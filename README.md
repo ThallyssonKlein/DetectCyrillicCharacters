@@ -5,6 +5,28 @@ another alphabet (e.g. the Cyrillic "а", U+0430, in place of the Latin "a").
 
 The analysis runs entirely in the browser. There is no API and the pasted text is never sent.
 
+## Screenshots
+
+| Home | A fake "a" in a link |
+| --- | --- |
+| ![Empty home page with example buttons](docs/screenshots/01-home.png) | ![Cyrillic "a" highlighted inside https://apple.com](docs/screenshots/02-fake-a.png) |
+
+| Whole word in Cyrillic | Punycode label decoded |
+| --- | --- |
+| ![Word made entirely of Cyrillic lookalikes](docs/screenshots/03-all-cyrillic.png) | ![xn-- label decoded and analyzed](docs/screenshots/04-punycode.png) |
+
+| Invisible character | Normal address |
+| --- | --- |
+| ![Zero-width space inside paypal.com](docs/screenshots/05-invisible-character.png) | ![Clean result for https://google.com](docs/screenshots/06-normal.png) |
+
+| Fullwidth letters, fake slash and direction override | Mobile |
+| --- | --- |
+| ![Fullwidth letters, fake slash and right-to-left override](docs/screenshots/07-fullwidth-slash-bidi.png) | ![Mobile layout](docs/screenshots/08-mobile.png) |
+
+| Cookie consent banner | Cookie settings link |
+| --- | --- |
+| ![Consent banner with Accept and Reject](docs/screenshots/09-cookie-consent-banner.png) | ![Cookie settings link after a choice](docs/screenshots/10-cookie-settings-link.png) |
+
 ## Analytics
 
 Google Analytics 4 is loaded only when `NEXT_PUBLIC_GA_ID` holds a measurement ID (`G-XXXXXXXXXX`)
