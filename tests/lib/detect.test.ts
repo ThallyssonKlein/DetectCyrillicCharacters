@@ -3,7 +3,7 @@
  * @jest-environment node
  */
 import assert from "node:assert/strict";
-import { analyze, countFindings, toAsciiDomains } from "#lib/detect.ts";
+import { analyze, countFindings, revealInvisibles, toAsciiDomains } from "#lib/detect.ts";
 import { decodePunycode } from "#lib/punycode.ts";
 
 const verdictOf = (text: string) => analyze(text).verdict;
@@ -90,4 +90,72 @@ it("counts each suspicious character once, in order of first appearance", () => 
 
 it("returns no rows when there is nothing suspicious", () => {
   assert.deepEqual(countFindings(analyze("google.com").chars), []);
+});
+
+it("flags a homograph host written with percent-encoded bytes", () => {
+  const link = "https://%D0%B0pple.com/login";
+  assert.equal(verdictOf(link), "danger");
+  assert.equal(toAsciiDomains(link)[0].ascii, "xn--pple-43d.com");
+  assert.equal(verdictOf("https://%78n--pple-43d.com/"), "danger");
+});
+
+it("leaves percent-encoded text that resolves to a plain host alone", () => {
+  assert.equal(verdictOf("pa%79pal.com"), "clean");
+  assert.deepEqual(toAsciiDomains("pa%79pal.com"), []);
+  assert.deepEqual(toAsciiDomains("see file%20name.txt now"), []);
+  assert.doesNotThrow(() => analyze("https://%D0%.com"));
+  assert.equal(verdictOf("https://%D0%.com"), "clean");
+});
+
+it("flags an xn-- link whose prefix only the URL parser normalizes", () => {
+  for (const link of [
+    "http://x\u207F--microsft-sbh.com/login",
+    "http://\u02E3\u207F--microsft-sbh.com/login",
+    "http://xn--micro\u017Fft-sbh.com/login",
+  ]) {
+    assert.equal(verdictOf(link), "danger", link);
+  }
+  assert.deepEqual(analyze("http://x\u207F--microsft-sbh.com/").decodedLabels, [
+    { from: "xn--microsft-sbh", to: decodePunycode("microsft-sbh") },
+  ]);
+});
+
+it("never reports an undecodable Punycode label as clean", () => {
+  const analysis = analyze("xn--999999999.com");
+  assert.equal(analysis.verdict, "warning");
+  assert.ok(analysis.reasons.length > 0);
+});
+
+it("keeps legitimate internationalized domains clean", () => {
+  assert.equal(verdictOf("m\u00FCnchen.de"), "clean");
+});
+
+it("treats ideographic and halfwidth full stops as dots in an address", () => {
+  for (const dot of ["\u3002", "\uFF61", "\uFF0E"]) {
+    const text = `Visit \u0430\u0440\u0440\u04CF\u0435${dot}com now`;
+    assert.equal(verdictOf(text), "danger", dot);
+    assert.equal(toAsciiDomains(text)[0].ascii, "xn--80ak6aa92e.com", dot);
+  }
+  assert.equal(verdictOf("Visit \u0261oogle\u3002com now"), "danger");
+});
+
+it("keeps CJK sentences that end with an ideographic full stop unchanged", () => {
+  const text = "\u3067\u3059\u3002Apple \u4F60\u597D\u3002Hello";
+  assert.equal(verdictOf(text), "warning");
+  assert.deepEqual(toAsciiDomains(text), []);
+});
+
+it("flags every default-ignorable invisible character, not only listed ranges", () => {
+  for (const hidden of ["\uFE00", "\u{E0100}", "\u180B", "\u2800", "\u2065", "\uFFF0"]) {
+    assert.equal(verdictOf(`pay${hidden}pal.com`), "danger", hidden.codePointAt(0)?.toString(16));
+  }
+  assert.equal(verdictOf("hello \u{E0100}\u{E0101}\u{E0102} world"), "danger");
+  assert.equal(revealInvisibles("a\u{E0100}b"), "a\u27E8U+E0100\u27E9b");
+});
+
+it("does not flag the emoji presentation selector inside an emoji or keycap", () => {
+  for (const text of ["\u2764\uFE0F", "1\uFE0F\u20E3", "#\uFE0F\u20E3", "\u00A9\uFE0F"]) {
+    assert.equal(verdictOf(text), "clean", text);
+  }
+  assert.equal(verdictOf("pay\uFE0Fpal.com"), "danger");
 });

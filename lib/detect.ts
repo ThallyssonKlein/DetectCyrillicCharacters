@@ -46,9 +46,12 @@ const LATIN_PATTERN = /\p{Script=Latin}/u;
 const LATIN_OR_SHARED_PATTERN = /[\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
 
 const ZERO_WIDTH_JOINER = "\u200D";
+const EMOJI_VARIATION_SELECTOR = "\uFE0F";
 const PICTOGRAPHIC_PATTERN = /\p{Extended_Pictographic}/u;
 // U+FE0F is the variation selector that asks for emoji presentation.
 const EMOJI_BEFORE_JOINER_PATTERN = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F]/u;
+const KEYCAP_BASE_PATTERN = /[0-9#*]/;
+const COMBINING_KEYCAP = "\u20E3";
 
 const STYLED_CHARACTER_RANGES: [number, number][] = [
   // Fullwidth digits, uppercase and lowercase letters
@@ -62,6 +65,15 @@ const STYLED_CHARACTER_RANGES: [number, number][] = [
 const FAKE_SLASH_CODE_POINTS = [0x2044, 0x2215];
 
 const DOMAIN_PATTERN = /[\p{L}\p{N}]\.\p{L}{2,}/u;
+const CJK_SCRIPT_CLASS = "\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}";
+const ASCII_DOT = ".";
+// URL parsing turns U+3002, U+FF0E and U+FF61 into dots, but U+3002 also ends CJK sentences,
+// so it only counts between letters that are not CJK.
+const HOST_DOT_PATTERN = new RegExp(
+  `(?<=[\\p{L}\\p{N}])(?<![${CJK_SCRIPT_CLASS}])[\\u3002\\uFF0E\\uFF61](?=\\p{L}{2})(?![${CJK_SCRIPT_CLASS}])`,
+  "gu",
+);
+const PERCENT_ESCAPE_PATTERN = /%[0-9a-f]{2}/i;
 
 const WORD_PATTERN = /[\p{L}\p{M}\p{N}\p{Cf}]+/gu;
 
@@ -72,16 +84,15 @@ const CHARACTER_REASONS: Partial<Record<Category, string>> = {
 };
 
 const WARNING_REASON = "There are non-Latin characters. It may be legitimate text in another language.";
+const INVALID_LABEL_REASON = "There are Punycode labels that cannot be decoded.";
+
+const VERDICTS_BY_SEVERITY: Analysis["verdict"][] = ["clean", "warning", "danger"];
 
 // Scripts that legitimately mix with Latin (e.g. "iPhone用").
-const CJK_PATTERN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+const CJK_PATTERN = new RegExp(`[${CJK_SCRIPT_CLASS}]`, "u");
 
-const INVISIBLE_RANGES: [number, number][] = [
-  [0x00ad, 0x00ad], [0x034f, 0x034f], [0x061c, 0x061c], [0x115f, 0x1160],
-  [0x17b4, 0x17b5], [0x180e, 0x180e], [0x200b, 0x200f], [0x202a, 0x202e],
-  [0x2060, 0x2064], [0x2066, 0x206f], [0x3164, 0x3164], [0xfeff, 0xfeff],
-  [0xffa0, 0xffa0], [0xe0000, 0xe007f],
-];
+// U+2800 (blank Braille) draws nothing but is not default-ignorable.
+const INVISIBLE_PATTERN = /[\p{Default_Ignorable_Code_Point}\u2800]/u;
 
 export type Category =
   | "cyrillic"
@@ -148,6 +159,11 @@ interface Danger {
 }
 
 export function analyze(input: string): Analysis {
+  const resolvedAnalyses = toAsciiDomains(input).flatMap(({ ascii }) => (ascii ? [analyzeText(ascii)] : []));
+  return mergeResolvedAnalyses(analyzeText(input), resolvedAnalyses);
+}
+
+function analyzeText(input: string): Analysis {
   const { text, decodedLabels, invalidLabels } = decodeLabels(input);
   const classified = classifyText(text);
   const dangers = [...findDeceptiveCharacters(classified), ...findDeceptiveWords(text, classified)];
@@ -181,13 +197,40 @@ export function revealInvisibles(text: string): string {
 }
 
 export function isInvisible(char: string): boolean {
-  const codePoint = char.codePointAt(0)!;
-  return isInRanges(codePoint, INVISIBLE_RANGES);
+  return INVISIBLE_PATTERN.test(char);
 }
 
 export function formatCodePoint(char: string): string {
   const hexadecimal = char.codePointAt(0)!.toString(HEXADECIMAL_RADIX).toUpperCase();
   return CODE_POINT_LABEL_PREFIX + hexadecimal.padStart(CODE_POINT_LABEL_DIGITS, "0");
+}
+
+// A browser resolves an address before the user sees it, so the host it resolves to is analyzed as well.
+function mergeResolvedAnalyses(textAnalysis: Analysis, resolvedAnalyses: Analysis[]): Analysis {
+  const analyses = [textAnalysis, ...resolvedAnalyses];
+  const invalidLabels = unique(analyses.flatMap((analysis) => analysis.invalidLabels));
+  const hasInvalidLabel = invalidLabels.length > 0;
+  const verdicts = analyses.map((analysis) => analysis.verdict);
+  const reasons = unique(analyses.flatMap((analysis) => analysis.reasons));
+  const decodedLabels = analyses.flatMap((analysis) => analysis.decodedLabels);
+
+  return {
+    ...textAnalysis,
+    verdict: mostSevere(hasInvalidLabel ? [...verdicts, "warning"] : verdicts),
+    reasons: hasInvalidLabel ? [...reasons, INVALID_LABEL_REASON] : reasons,
+    decodedLabels: [...new Map(decodedLabels.map((label) => [label.from, label])).values()],
+    invalidLabels,
+  };
+}
+
+function unique<Item>(items: Item[]): Item[] {
+  return [...new Set(items)];
+}
+
+function mostSevere(verdicts: Analysis["verdict"][]): Analysis["verdict"] {
+  return verdicts.reduce((worst, next) =>
+    VERDICTS_BY_SEVERITY.indexOf(next) > VERDICTS_BY_SEVERITY.indexOf(worst) ? next : worst,
+  );
 }
 
 function decodeLabels(input: string) {
@@ -212,9 +255,22 @@ function attemptDecoding(label: string): DecodingAttempt {
 function classifyText(text: string): AnalyzedCharacter[] {
   const textCharacters = Array.from(text);
   return textCharacters.map((char, position) => {
-    const finding = isEmojiJoiner(textCharacters, position) ? undefined : classifyCharacter(char);
+    const finding = isEmojiSequenceCharacter(textCharacters, position) ? undefined : classifyCharacter(char);
     return finding ? { char, finding, level: "warning" } : { char };
   });
+}
+
+function isEmojiSequenceCharacter(textCharacters: string[], position: number): boolean {
+  return isEmojiJoiner(textCharacters, position) || isEmojiVariationSelector(textCharacters, position);
+}
+
+// The emoji presentation selector is legitimate after an emoji and inside keycaps such as 1\uFE0F\u20E3.
+function isEmojiVariationSelector(textCharacters: string[], position: number): boolean {
+  if (textCharacters[position] !== EMOJI_VARIATION_SELECTOR) return false;
+  const previous = textCharacters[position - 1] ?? "";
+  if (PICTOGRAPHIC_PATTERN.test(previous)) return true;
+
+  return KEYCAP_BASE_PATTERN.test(previous) && textCharacters[position + 1] === COMBINING_KEYCAP;
 }
 
 // ZWJ is legitimate inside composed emojis.
@@ -285,7 +341,7 @@ function splitBlocks(text: string): Block[] {
 }
 
 function wordsInBlock(block: Block, chars: AnalyzedCharacter[]): Word[] {
-  const isInDomain = DOMAIN_PATTERN.test(block.text);
+  const isInDomain = DOMAIN_PATTERN.test(withAsciiDots(block.text));
   return Array.from(block.text.matchAll(WORD_PATTERN), (match) => {
     const start = block.start + Array.from(block.text.slice(0, match.index)).length;
     const end = start + Array.from(match[0]).length;
@@ -384,8 +440,18 @@ function toLookalikeText(chars: AnalyzedCharacter[]): string {
 }
 
 function extractAddresses(input: string): string[] {
-  const blocks = input.split(/\s+/u).filter((block) => block.includes(".") && NON_ASCII_PATTERN.test(block));
+  const blocks = input.split(/\s+/u).filter(isAddressCandidate);
   return blocks.map((block) => block.replace(SURROUNDING_PUNCTUATION_PATTERN, ""));
+}
+
+function isAddressCandidate(block: string): boolean {
+  if (!withAsciiDots(block).includes(ASCII_DOT)) return false;
+
+  return NON_ASCII_PATTERN.test(block) || PERCENT_ESCAPE_PATTERN.test(block);
+}
+
+function withAsciiDots(text: string): string {
+  return text.replace(HOST_DOT_PATTERN, ASCII_DOT);
 }
 
 function convertAddress(address: string): DomainConversion[] {
@@ -394,8 +460,12 @@ function convertAddress(address: string): DomainConversion[] {
     return host.includes(PUNYCODE_PREFIX) ? [{ original: address, ascii: host }] : [];
   } catch {
     // Shown to the user as unconvertible. Other words containing a dot are not addresses.
-    return DOMAIN_PATTERN.test(address) ? [{ original: address }] : [];
+    return isUnconvertibleAddress(address) ? [{ original: address }] : [];
   }
+}
+
+function isUnconvertibleAddress(address: string): boolean {
+  return NON_ASCII_PATTERN.test(address) && DOMAIN_PATTERN.test(withAsciiDots(address));
 }
 
 function toAsciiHost(address: string): string {
