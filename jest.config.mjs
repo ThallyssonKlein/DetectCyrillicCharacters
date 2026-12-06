@@ -5,10 +5,13 @@ const createJestConfig = nextJest({ dir: "./" });
 // layout.tsx is left out: it only holds metadata and the <html> wrapper, which cannot be rendered in a test.
 const COVERED_FILES = "{app,components,hooks,lib}/**/*.{ts,tsx}";
 const MINIMUM_COVERAGE_PERCENT = 80;
+// Claude skills ship their own node:test suites, which Jest cannot run.
+const TOOLING_DIRECTORY = "<rootDir>/.claude/";
 
 export default createJestConfig({
   testEnvironment: "jsdom",
   resetMocks: true,
+  testPathIgnorePatterns: [TOOLING_DIRECTORY],
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   // Aliases must match tsconfig.json "paths" and package.json "imports".
   moduleNameMapper: {
