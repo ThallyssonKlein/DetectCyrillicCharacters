@@ -4,6 +4,7 @@ import { useState, type ChangeEvent } from "react";
 import { AboutSection } from "#components/AboutSection.tsx";
 import { AnalysisReport } from "#components/AnalysisReport.tsx";
 import { ExampleButtons, type Example } from "#components/ExampleButtons.tsx";
+import { WebApplicationJsonLd } from "#components/WebApplicationJsonLd.tsx";
 import { useAnalysis } from "#hooks/useAnalysis.ts";
 import { trackEvent } from "#lib/analytics.ts";
 
@@ -22,6 +23,7 @@ export default function Home() {
 
   return (
     <main>
+      <WebApplicationJsonLd />
       <h1>Cyrillic Character Detector</h1>
       <p className="muted">
         Paste a domain, link, email or text. The analysis runs in your browser: your text is never sent.
