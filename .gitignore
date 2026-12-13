@@ -8,3 +8,6 @@ next-env.d.ts
 .vercel
 docs/domain-research.md
 *-audit/
+
+# Internal LGPD records: the public notice is /privacy
+.lgpd/
