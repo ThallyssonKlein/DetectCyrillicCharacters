@@ -41,6 +41,15 @@ describe("ConsentBanner", () => {
     expect(screen.queryByRole("button", { name: "Reject" })).not.toBeInTheDocument();
   });
 
+  it("should link to the privacy notice before the visitor chooses", () => {
+    process.env.NEXT_PUBLIC_GA_ID = MEASUREMENT_ID;
+    jest.mocked(useConsentStatus).mockReturnValue("undecided");
+
+    render(<ConsentBanner />);
+
+    expect(screen.getByRole("link", { name: "Privacy notice" })).toHaveAttribute("href", "/privacy");
+  });
+
   it("should render nothing without a measurement ID", () => {
     jest.mocked(useConsentStatus).mockReturnValue("undecided");
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ConsentBanner } from "#components/ConsentBanner.tsx";
 import { GoogleAnalyticsTag } from "#components/GoogleAnalyticsTag.tsx";
+import { SiteFooter } from "#components/SiteFooter.tsx";
 import { PRIMARY_HOST_URL, SITE_DESCRIPTION, SITE_TITLE } from "#lib/siteMetadata.ts";
 import "./globals.css";
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         {children}
+        <SiteFooter />
         <ConsentBanner />
       </body>
       <GoogleAnalyticsTag />

@@ -61,6 +61,8 @@ code { overflow-wrap: anywhere; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: var(--space-cell) var(--space-sm); border-bottom: 1px solid var(--border); }
 .about { margin-top: var(--space-2xl); }
+a { color: inherit; }
+.site-footer { display: flex; justify-content: center; padding-bottom: var(--space-lg); font-size: var(--font-size-small); }
 .consent {
   position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; justify-content: center;
   padding: var(--space-md) var(--space-lg); border-top: 1px solid var(--border); background: Canvas;

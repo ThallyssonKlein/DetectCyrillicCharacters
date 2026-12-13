@@ -33,6 +33,9 @@ Google Analytics 4 is loaded only when `NEXT_PUBLIC_GA_ID` holds a measurement I
 and the visitor accepts the consent banner. The choice is kept in the browser and can be changed
 with "Cookie settings".
 
+The privacy notice lives at `/privacy`. The controller name and contact e-mail it shows are in
+`lib/siteMetadata.ts`.
+
 It collects page usage and sets cookies, plus two events: `text_pasted` (no parameters) and
 `example_selected` (which example button). The pasted text, and anything derived from it, is not sent.
 

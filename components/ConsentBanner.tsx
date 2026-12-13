@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useConsentStatus } from "#hooks/useConsentStatus.ts";
 import { saveConsent, type ConsentChoice } from "#lib/consent.ts";
+import { PRIVACY_LINK_LABEL, PRIVACY_PATH } from "#lib/siteMetadata.ts";
 
 const CONSENT_MESSAGE =
   "May we use Google Analytics cookies to count visits and button use? The text you paste is never sent.";
@@ -33,7 +35,9 @@ export function ConsentBanner() {
 
   return (
     <section className="consent" aria-label="Cookie consent">
-      <p>{CONSENT_MESSAGE}</p>
+      <p>
+        {CONSENT_MESSAGE} <Link href={PRIVACY_PATH}>{PRIVACY_LINK_LABEL}</Link>
+      </p>
       <div className="consent-actions">
         <button type="button" onClick={() => handleChoice("accepted")}>
           {ACCEPT_LABEL}
