@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
+import { AboutSection } from "#components/AboutSection.tsx";
 import { AnalysisReport } from "#components/AnalysisReport.tsx";
 import { ExampleButtons, type Example } from "#components/ExampleButtons.tsx";
 import { useAnalysis } from "#hooks/useAnalysis.ts";
@@ -41,10 +42,7 @@ export default function Home() {
 
       {input.trim() && <AnalysisReport {...analysis} />}
 
-      <footer className="muted">
-        A clean result does not guarantee that a site is safe. This tool does not detect swaps between
-        common characters (such as “rn” for “m” or “1” for “l”) or domains that merely look similar.
-      </footer>
+      <AboutSection />
     </main>
   );
 }

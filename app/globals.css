@@ -60,7 +60,7 @@ code { overflow-wrap: anywhere; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: var(--space-cell) var(--space-sm); border-bottom: 1px solid var(--border); }
-footer { margin-top: var(--space-2xl); font-size: var(--font-size-caption); }
+.about { margin-top: var(--space-2xl); }
 .consent {
   position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; justify-content: center;
   padding: var(--space-md) var(--space-lg); border-top: 1px solid var(--border); background: Canvas;

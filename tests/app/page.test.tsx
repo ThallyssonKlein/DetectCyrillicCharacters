@@ -23,6 +23,14 @@ function makeInputAnalysis(overrides?: Partial<InputAnalysis>): InputAnalysis {
 }
 
 describe("Home", () => {
+  it("should explain the problem below the tool even before anything is typed", () => {
+    jest.mocked(useAnalysis).mockReturnValue(makeInputAnalysis());
+
+    render(<Home />);
+
+    expect(screen.getByRole("heading", { level: 2, name: "What is a homograph attack?" })).toBeInTheDocument();
+  });
+
   it("should show no report before anything is typed", () => {
     jest.mocked(useAnalysis).mockReturnValue(makeInputAnalysis());
 
