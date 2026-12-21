@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import PrivacyPage, { metadata } from "#app/privacy/page.tsx";
 
-const CONTACT_EMAIL = "thallyssonklein@gmail.com";
+const CONTACT_EMAIL = "thallyssonapps@gmail.com";
 
 describe("PrivacyPage", () => {
   it("should name the controller and offer the contact e-mail as a link", () => {

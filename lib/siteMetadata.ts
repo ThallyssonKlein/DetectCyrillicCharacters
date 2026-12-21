@@ -7,4 +7,4 @@ export const PRIVACY_PATH = "/privacy";
 export const PRIVACY_URL = `${PRIMARY_HOST_URL}${PRIVACY_PATH}`;
 export const PRIVACY_LINK_LABEL = "Privacy notice";
 export const CONTROLLER_NAME = "Thallysson Klein Flor";
-export const CONTACT_EMAIL = "thallyssonklein@gmail.com";
+export const CONTACT_EMAIL = "thallyssonapps@gmail.com";
